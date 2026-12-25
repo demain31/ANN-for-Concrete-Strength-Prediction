@@ -1,0 +1,9 @@
+scikit-learn==1.6.1
+numpy
+pandas
+joblib
+matplotlib
+openpyxl
+reportlab
+ipywidgets>=8
+ipykernel
