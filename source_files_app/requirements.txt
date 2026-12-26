@@ -8,3 +8,4 @@ reportlab
 ipywidgets>=8
 ipykernel
 pytest
+PySide6

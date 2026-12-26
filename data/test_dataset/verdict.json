@@ -1,0 +1,7 @@
+{
+  "code": "not_usable",
+  "verdict": "NOT USABLE as a decision-support tool",
+  "detail": "57.7% of 700 mixes are within 6 MPa (required: 87% on at least 30 mixes).",
+  "file": "external_test_with_targets.csv",
+  "date": "2026-12-26"
+}

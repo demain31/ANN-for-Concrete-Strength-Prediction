@@ -1,11 +1,15 @@
 """Paths, column names, verdict thresholds and training domain."""
 from pathlib import Path
+import sys
+if getattr(sys, "frozen", False):  # running as a packaged .exe
+    ROOT = Path(sys._MEIPASS)
+    RESULTS_DIR = Path.home() / "Documents" / "ConcreteStrength"
+else:  # running from the source code
+    ROOT = Path(__file__).resolve().parents[3]
+    RESULTS_DIR = Path(__file__).resolve().parents[2] / "output"
 
-ROOT = Path(__file__).resolve().parents[3]
-ROOT_output = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "model"
 SCALER_DIR = ROOT / "scaler"
-RESULTS_DIR = ROOT_output / "output"
 
 N_FOLDS = 10
 FEATURES = ["cement", "slag", "flyash", "water", "superplasticizer",
