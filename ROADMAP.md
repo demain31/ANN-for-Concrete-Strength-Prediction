@@ -1,22 +1,38 @@
-# Project Development Roadmap
+# Roadmap
 
-## Phase 1: Engine Refactoring & Vectorization (Claude Code)
-- [ ] Refactor Python inference runtime into modular packages (`src/inference`, `src/utils`).
-- [ ] Vectorize custom activation functions (Swish, SELU, ELU) using optimized NumPy routines.
-- [ ] Eliminate activation loop bottlenecks and minimize dynamic memory allocations.
-- [ ] Harden error handling and input dimension verification.
+Goal: a practical decision-support tool for concrete plants and precast producers.
 
-## Phase 2: Quality Assurance & Automated Testing
-- [ ] Implement automated test suite with `pytest`.
-- [ ] Verify non-regression against baseline cross-validation metrics (Val MSE = 18.15, R² = 0.9385).
-- [ ] Build synthetic mock data generators for isolated local testing without external Kaggle dependencies.
+## Done
+- [x] 10-fold ANN ensemble and original notebook
+- [x] Lean prediction and evaluation notebook with PDF report
+- [x] Modular Python package (`source_files_app/`)
+- [x] PyTest suite (18 tests), including non-regression on 20 predictions
 
-## Phase 3: Multimodal Expansion
-- [ ] Implement 1D-CNN modular blocks for ultrasonic pulse velocity (UPV) and acoustic sensor waveforms.
-- [ ] Implement 2D convolutional blocks for surface crack detection and porosity analysis.
-- [ ] Unify multimodal latent representations into the core inference engine.
+## Phase 1: Consolidation
+- [ ] Use the same verdict criteria in the notebook and the package
+- [ ] Run the tests automatically with GitHub Actions (Windows, Linux, macOS)
 
-## Phase 4: TinyML & Bare-Metal C++ Port (Arduino Uno)
-- [ ] Export trained weights and binary connectivity masks (`W * Mask01`) to static C++ header files.
-- [ ] Implement zero-allocation forward pass optimized for ATmega328P (< 2 KB SRAM).
-- [ ] Validate real-time inference latency and accuracy on direct sensor hardware on the desk.
+## Phase 2: Model reliability
+- [ ] Analyze the largest errors and the sensitivity to small dosage changes
+- [ ] Remove overlaps between evaluation files and training data
+- [ ] Fix acceptance criteria before testing, then validate on unseen laboratory data
+
+## Phase 3: Applications (Flet)
+- [ ] Windows application and `.exe`, tested on a PC without Python
+- [ ] Show the verdict in the interface
+- [ ] Linux and macOS builds
+- [ ] Check library compatibility, then build for Android, iOS and the web
+
+## Phase 4: Laboratory pilots
+- [ ] Demonstrate to engineers and collect feedback
+- [ ] Agree in writing on data ownership and confidentiality
+- [ ] Retrain and validate on each laboratory's data (never commit that data)
+
+## Phase 5: Arduino Uno prototype
+- [ ] Export weights, masks and scaler parameters to an SD card
+- [ ] C++ forward pass reading weights in small blocks (2 KB SRAM)
+- [ ] Single-value prediction, compared with the PC results
+
+## Later research
+- [ ] Ultrasonic pulse velocity and acoustic signals
+- [ ] Image-based crack and porosity analysis

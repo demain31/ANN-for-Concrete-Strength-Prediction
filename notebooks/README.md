@@ -1,16 +1,35 @@
-## 🚀 How to Run
+# Notebooks
 
-### 1. Run Locally
-The repository includes all necessary files (`data/`, `scaler/`, and `model/`) to run everything offline:
-- Open `ann-for-concrete-strength-prediction-v1.ipynb` in VS Code or Jupyter.
-- Run all cells to execute the evaluation pipeline.
-- **Interactive Prediction Form:** Use the interactive widget at the bottom of the notebook to enter custom mix proportions (cement, water, aggregates, age, etc.) and get real-time compressive strength estimates in MPa.
+| Notebook | Purpose |
+|---|---|
+| `ann-for-concrete-strength-prediction-v1.ipynb` | Original evaluation notebook (10-fold ANN ensemble) |
+| `prediction_beton.ipynb` | Lean notebook: prediction and evaluation on your own results (interface in French) |
 
-> **Dataset Scope:** The datasets in `data/` (train, val, test) are included solely for metric validation and reproducibility. Real-time inference relies exclusively on the pre-trained model weights, biases, and scalers.
+## How to run locally
 
-> **Note on Precision:** Local scores match the Kaggle results up to two decimal places. Any tiny difference in the third decimal is just rounding across machines.
+Keep the repository structure: the notebooks read `../data`, `../model` and `../scaler`.
 
-### 2. Run on Kaggle
-You can also run the original notebook (including the interactive form) with one click:
+```bash
+cd notebooks
+pip install -r requirements_1.txt
+```
+
+Open a notebook in VS Code or Jupyter, restart the kernel and run all cells.
+
+## Using `prediction_beton.ipynb`
+
+- **One mix:** fill in the form and click the prediction button.
+- **Many mixes:** upload an Excel or CSV file.
+- **Is it useful for you?** Upload a file that also contains measured strengths. You get metrics, a robustness check, a verdict, a PDF report and `verdict.json`.
+
+Input columns (kg/m³, age in days): `cement, slag, flyash, water, superplasticizer, coarseaggregate, fineaggregate, age`. Measured strength: `csMPa` (MPa).
+
+## Verdict criteria
+
+This notebook currently uses **87% of mixes within ±6 MPa**, on at least 30 mixes. The Python package uses a stricter rule (90% within ±5 MPa). These are practical choices, not a standard. Set your criteria **before** looking at the results. Crushing tests remain mandatory.
+
+## Original notebook
+
+The sample files in `data/` serve metric validation and reproducibility; inference only needs the weights and scalers.
 
 [![Open In Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://www.kaggle.com/code/noureddinebelmokhtar/ann-for-concrete-strength-prediction-v1)

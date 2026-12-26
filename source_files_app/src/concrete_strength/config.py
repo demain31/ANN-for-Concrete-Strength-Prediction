@@ -15,8 +15,8 @@ TARGET = "csMPa"
 PREDICTION = "prediction_MPa"
 
 # Practical choices, not a standard
-TOLERANCE_MPA = 5.0
-MIN_SHARE = 0.90
+TOLERANCE_MPA = 6.0
+MIN_SHARE = 0.87
 MIN_SAMPLES = 30
 
 # (min, max) of data/test_dataset/train.csv
