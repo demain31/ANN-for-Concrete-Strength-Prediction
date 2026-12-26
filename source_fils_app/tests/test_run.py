@@ -1,33 +1,42 @@
+
 import sys
 import subprocess
 from pathlib import Path
-import os
+
+# source_fils_app directory
+APP_DIR = Path(__file__).resolve().parents[1]
+
+# Directory containing the concrete_strength package
+SRC_DIR = APP_DIR / "src"
+
+# Add the source directory to Python's module search path
+sys.path.insert(0, str(SRC_DIR))
+
+# Import the configuration after setting the module search path
 from concrete_strength import config
 
-print(os.getcwd())
-print(os.listdir())
+print("Python interpreter:", sys.executable)
+print("Application directory:", APP_DIR)
+print("Repository root:", config.ROOT)
+print("Source directory:", SRC_DIR)
 
-project_dir = Path(config.ROOT)
-
-print("Interpréteur Python :", sys.executable)
-print("Répertoire du projet :", project_dir)
+# Run pytest from the directory containing pyproject.toml
+print("\nStarting pytest...", flush=True)
 
 result = subprocess.run(
-    [sys.executable, "-m", "pytest", "-v", "-s"],  #"--collect-only",
-    cwd=project_dir,
+    [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-c",
+        str(APP_DIR / "pyproject.toml"),
+        "-v",
+        "-s"
+    ],
+    cwd=str(APP_DIR),
     text=True
 )
 
-result = subprocess.run(
-    [sys.executable, "-m", "pytest", "-v"],
-    #[sys.executable, "-m", "pytest", "--collect-only", "-v"],
-    cwd=str(project_dir),
-    capture_output=True,
-    text=True
-)
+print("\nPytest finished.")
+print("Exit code:", result.returncode)
 
-print("Code retour :", result.returncode)
-print("Sortie :")
-print(result.stdout)
-print("Erreurs :")
-print(result.stderr)
