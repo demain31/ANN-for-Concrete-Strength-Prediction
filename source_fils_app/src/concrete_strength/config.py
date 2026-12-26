@@ -1,10 +1,11 @@
 """Paths, column names, verdict thresholds and training domain."""
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
+ROOT_output = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "model"
 SCALER_DIR = ROOT / "scaler"
-RESULTS_DIR = ROOT / "results"
+RESULTS_DIR = ROOT_output / "output"
 
 N_FOLDS = 10
 FEATURES = ["cement", "slag", "flyash", "water", "superplasticizer",
