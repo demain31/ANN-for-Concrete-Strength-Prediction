@@ -9,8 +9,7 @@ Goal: a practical decision-support tool for concrete plants and precast producer
 - [x] PyTest suite (18 tests), including non-regression on 20 predictions
 
 ## Phase 1: Consolidation
-- [ ] Use the same verdict criteria in the notebook and the package
-- [ ] Run the tests automatically with GitHub Actions (Windows, Linux, macOS)
+- [x] Run the tests automatically with GitHub Actions (Windows, Linux, macOS)
 
 ## Phase 2: Model reliability
 - [ ] Analyze the largest errors and the sensitivity to small dosage changes

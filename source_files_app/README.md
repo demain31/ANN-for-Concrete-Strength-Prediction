@@ -17,12 +17,12 @@ The `concrete_strength` Python package holds the prediction logic shared by the 
 | `tests/` | PyTest suite |
 | `test_run.py` | Runs the test suite and prints a summary |
 
-The package reads `model/` and `scaler/` from the repository root and writes reports to `source_fils_app/output/`.
+The package reads `model/` and `scaler/` from the repository root and writes reports to `source_files_app/output/`.
 
 ## Install and test
 
 ```bash
-cd source_fils_app
+cd source_files_app
 pip install -r requirements.txt
 python -m pytest
 ```
@@ -31,7 +31,7 @@ The 18 tests include a non-regression check: the first 20 predictions must match
 
 ## Use from Python
 
-Run from `source_fils_app/`:
+Run from `source_files_app/`:
 
 ```python
 import sys
