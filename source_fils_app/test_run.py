@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 def main():
+
     # Application directory
     APP_DIR = Path(__file__).resolve().parent
 
@@ -21,7 +22,7 @@ def main():
     print("Repository root:", config.ROOT, flush=True)
     print("Source directory:", SRC_DIR, flush=True)
 
-    print("\nStarting pytest...", flush=True)
+    print("\nStarting pytest...\n", flush=True)
 
     result = subprocess.run(
         [
@@ -34,11 +35,37 @@ def main():
             "-s"
         ],
         cwd=str(APP_DIR),
-        text=True
+        capture_output=True,
+        text=True,
+        errors="replace"
     )
 
-    print("\nPytest finished.")
+    # Display pytest standard output
+    print("\n========== PYTEST OUTPUT ==========\n")
+    print(result.stdout)
+
+    # Display pytest errors and warnings
+    if result.stderr:
+        print("\n========== PYTEST ERRORS ==========\n")
+        print(result.stderr)
+
+    print("\n========== TEST SUMMARY ==========")
     print("Exit code:", result.returncode)
+
+    if result.returncode == 0:
+        print("Pytest execution completed successfully.")
+    elif result.returncode == 1:
+        print("Some tests failed.")
+    elif result.returncode == 2:
+        print("Pytest execution was interrupted.")
+    elif result.returncode == 3:
+        print("Internal pytest error.")
+    elif result.returncode == 4:
+        print("Pytest configuration error.")
+    elif result.returncode == 5:
+        print("No tests were collected.")
+
+    print("==================================", flush=True)
 
 
 if __name__ == "__main__":

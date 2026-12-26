@@ -13,4 +13,4 @@ def inputs():
 @pytest.fixture(scope="session")
 def expected():
     """First 20 predictions of the original notebook."""
-    return pd.read_csv(config.ROOT / "output" / "submission.csv").head(20)
+    return pd.read_csv(config.ROOT / "notebooks" / "output" / "submission.csv").head(20)
