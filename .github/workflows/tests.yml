@@ -21,7 +21,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: source_fils_app
+        working-directory: source_files_app
 
     steps:
       - name: Check out the repository
