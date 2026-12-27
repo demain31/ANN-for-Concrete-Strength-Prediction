@@ -1,7 +1,7 @@
 {
   "code": "usable",
   "verdict": "USABLE as a decision-support tool",
-  "detail": "83.5% of 309 mixes are within 5 MPa (required: 80% on at least 30 mixes). Crushing tests remain mandatory.",
+  "detail": "87.7% of 309 mixes are within 6 MPa (required: 87% on at least 30 mixes). Crushing tests remain mandatory.",
   "file": "test_from_1030.csv",
   "date": "2026-12-27"
 }

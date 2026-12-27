@@ -15,7 +15,6 @@ Goal: a practical decision-support tool for concrete plants and precast producer
 - [x] Single prediction tab, with out-of-range warning
 - [x] Batch prediction tab: Excel/CSV input and results export
 - [x] Evaluation tab: verdict, errors by age, PDF report, Excel file and `verdict.json`
-- [ ] Automated interface tests (`pytest-qt`)
 
 
 ## Phase 3: Applications (Flet)
