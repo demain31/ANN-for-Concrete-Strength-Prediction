@@ -11,6 +11,7 @@ import pandas as pd
 
 from concrete_strength import config, predict_table
 from concrete_strength.data_io import read_bytes, validate
+from concrete_strength.inverse import design_mix
 from concrete_strength.report import generate_report
 
 LABELS = ["Cement (kg/m³)", "Blast furnace slag (kg/m³)", "Fly ash (kg/m³)",
@@ -173,6 +174,32 @@ def main(page: ft.Page):
     folder_row = ft.Row([folder, ft.OutlinedButton("Choose folder", on_click=choose_folder)],
                         visible=not page.web)
 
+    # Tab 4: mix design (inverse calculation)
+    design = {key: ft.TextField(label=label, value=value,
+                                keyboard_type=ft.KeyboardType.NUMBER)
+              for key, label, value in [
+                  ("age", "Age (days)", "28"),
+                  ("target", "Desired compressive strength (MPa)", "40"),
+                  ("volume", "Concrete volume (m³)", "1"),
+                  ("cement", "Cement for this volume (kg), optional", "")]}
+    design_status = ft.Text(selectable=True)
+
+    async def find_mixes():
+        values = {key: float(f.value.replace(",", ".")) if f.value.strip() else None
+                  for key, f in design.items()}
+        if None in (values["age"], values["target"], values["volume"]):
+            raise ValueError("Age, strength and volume are required.")
+        mixes = await run(design_mix, values["age"], values["target"],
+                          values["volume"], values["cement"])
+        blocks = []
+        for number, mix in enumerate(mixes, 1):
+            lines = [f"{label.split(' (')[0]}: {mix['quantities'][name]:.1f} kg"
+                     for name, label in zip(config.DOSAGES, LABELS)]
+            blocks.append("\n".join(
+                [f"Proposal {number}: {mix['strength']:.1f} MPa predicted, "
+                 f"water/binder {mix['wb']:.2f}", *lines]))
+        return "\n\n".join(blocks) + "\n\nTrial batches and crushing tests are mandatory."
+
     tabs = {
         "Single prediction": [*inputs, action("Predict strength", single_status, predict_single),
                               single_status],
@@ -183,6 +210,10 @@ def main(page: ft.Page):
                     f"more than {config.MIN_SAMPLES} rows of measured strengths."),
             note([config.TARGET]), test_row, folder_row, tolerance, share,
             action("Start evaluation", eval_status, evaluate_model), eval_status],
+        "Mix design": [
+            ft.Text("Find quantities for a desired strength. Leave cement empty to "
+                    "calculate all 7 quantities."),
+            *design.values(), action("Find mixes", design_status, find_mixes), design_status],
     }
     views = [ft.Container(ft.Column(c, scroll=ft.ScrollMode.AUTO, spacing=12), padding=16)
              for c in tabs.values()]
