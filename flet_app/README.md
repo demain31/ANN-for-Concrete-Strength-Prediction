@@ -34,6 +34,7 @@ The networks stay frozen. Only the 7 quantities are adjusted, by gradient descen
 | Superplasticizer | 0 | 32.2 |
 | Coarse aggregate | 801 | 1134.3 |
 | Fine aggregate | 594 | 992.6 |
+In the Mix design tab, these per-m³ limits scale with the chosen volume. The proposed quantities are already given for the whole volume, and the optional cement value must also be entered for the whole volume.
 
 ### Rules for accepting a proposal
 
