@@ -1,43 +1,58 @@
-# Concrete Strength Prediction
+# Concrete Strength Prediction: desktop application
 
-Estimate the compressive strength of concrete (MPa) from mix quantities and age. Predictions are the average of 10 neural network models.
+Flet application for Windows, built on the 10-network ensemble.
 
-> **Warning:** this is a decision-support tool. It does not replace laboratory testing. Trial batches and crushing tests remain mandatory.
+## Tabs
 
-## Download (Windows, 64-bit)
+1. **Single prediction:** strength of one mix.
+2. **Batch prediction:** strengths for an Excel or CSV file.
+3. **Model evaluation:** comparison with your measured strengths (more than 30 rows), with a report.
+4. **Mix design:** up to 3 mixes that reach a desired strength.
 
-1. Open [Releases](https://github.com/demain31/ANN-for-Concrete-Strength-Prediction/releases).
-2. Download `ConcreteStrength_Setup.exe`.
-3. Run it. Python does not need to be installed.
+Input columns: `cement`, `slag`, `flyash`, `water`, `superplasticizer`, `coarseaggregate`, `fineaggregate`, `age` (quantities in kg/m³, age in days). Evaluation also needs `csMPa`.
 
-The installer is not digitally signed, so Windows may show an "Unknown publisher" or SmartScreen warning.
+## Mix design
 
-## Features
+### Method
 
-- **Single prediction** from 8 input values
-- **Batch prediction** from an Excel or CSV file
-- **Model evaluation** against measured strengths (more than 30 rows), with a PDF report, a detailed Excel file and `verdict.json`
-- **Mix design** for a desired strength
+The networks stay frozen. Only the 7 quantities are adjusted, by gradient descent (400 steps), starting from the 12 real mixes in `reference_mixes.csv` that are closest in strength, age and, if given, cement.
 
-## Input columns
+### Inputs
 
-`cement`, `slag`, `flyash`, `water`, `superplasticizer`, `coarseaggregate`, `fineaggregate`, `age`
+- **Age:** 1 to 365 days.
+- **Desired strength** and **volume:** greater than 0.
+- **Cement** (optional): if given, it stays fixed. Per m³, it must be between 102 and 540 kg.
 
-Quantities are in kg/m³ and age is in days. For model evaluation, also add `csMPa` (measured strength).
+### Quantity limits (kg/m³, training range)
 
-## Repository structure
+| Material | Minimum | Maximum |
+|---|---|---|
+| Cement | 102 | 540 |
+| Slag | 0 | 359.4 |
+| Fly ash | 0 | 200 |
+| Water | 121.8 | 247 |
+| Superplasticizer | 0 | 32.2 |
+| Coarse aggregate | 801 | 1134.3 |
+| Fine aggregate | 594 | 992.6 |
 
-| Folder | Content |
-|---|---|
-| `flet_app/` | Flet application and Windows installer files |
-| `source_files_app/` | Modular Python package |
-| `notebooks/` | Jupyter notebooks |
-| `model/`, `scaler/` | Trained models and scalers |
-| `data/` | Datasets and evaluation results |
+### Rules for accepting a proposal
+
+- Predicted strength within **±1 MPa** of the desired strength.
+- **Water/binder ratio** from 0.27 to 0.90 (±0.01). Binder = cement + slag + fly ash.
+- **Absolute volume** of 1 m³ (±0.02), including 2% entrapped air.
+
+Densities used (kg/m³): cement 3150, slag 2900, fly ash 2300, water 1000, superplasticizer 1100, coarse aggregate 2650, fine aggregate 2600. Replace them in `inverse.py` with the values of your materials.
+
+### How the 3 proposals are chosen
+
+- Valid mixes are ranked by closeness to the desired strength.
+- A mix is kept only if at least one quantity differs from each mix already kept by more than 8% of its training range.
+- The search is penalized for moving away from its real starting mix.
+- Fewer than 3 proposals may be shown. If none is valid, an error message appears.
+
+**Not checked:** workability, durability, cost, carbon footprint and local standards. Every proposal must be verified with a trial batch.
 
 ## Run from source
-
-From the `flet_app` folder:
 
 ```
 py -3.10 -m venv .venv
@@ -49,19 +64,11 @@ flet run src/main.py
 
 ## Build the Windows application
 
-From `flet_app`, with the virtual environment activated:
-
 ```
 pip install pyinstaller
 flet pack src/main.py -D --name ConcreteStrength --add-data "src/model:model" "src/scaler:scaler" "src/concrete_strength/reference_mixes.csv:concrete_strength" --hidden-import sklearn.preprocessing sklearn.pipeline openpyxl -i installers/concrete_strength_predictor.ico
 ```
 
-The application is created in `flet_app/dist/ConcreteStrength/`.
-
 ## Build the installer
 
-Open the `.iss` script in `flet_app/installers/` with [Inno Setup](https://jrsoftware.org/isinfo.php), update the file paths for your computer, then select **Build > Compile**.
-
-## License
-
-[MIT](LICENSE)
+Open `installers/script.iss` in Inno Setup, check that the file paths match your computer, then select **Build > Compile**.

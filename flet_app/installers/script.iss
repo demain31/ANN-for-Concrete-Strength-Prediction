@@ -32,14 +32,14 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ;SetupArchitecture=x64
 
 DisableProgramGroupPage=yes
-LicenseFile=C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\LICENSE
-InfoBeforeFile=C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\installers\info_before.txt
-InfoAfterFile=C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\installers\info_after.txt
+LicenseFile=..\..\LICENSE
+InfoBeforeFile=info_before.txt
+InfoAfterFile=info_after.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only).
 ;PrivilegesRequired=lowest
-OutputDir=C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\installers
+OutputDir=.
 OutputBaseFilename=ConcreteStrength_Setup
-SetupIconFile=C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\installers\concrete_strength_predictor.ico
+SetupIconFile=concrete_strength_predictor.ico
 SolidCompression=yes
 WizardStyle=modern dark
 
@@ -50,9 +50,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\dist\ConcreteStrength\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Noureddine\Documents\ML\computational_projects\Alignerr\claude_AI\ANN-for-Concrete-Strength-Prediction\flet_app\dist\ConcreteStrength\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; NOTE: Don't use "Flags: ignoreversion" on any shared system files.
+Source: "..\dist\ConcreteStrength\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\ConcreteStrength\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 
 [Icons]
