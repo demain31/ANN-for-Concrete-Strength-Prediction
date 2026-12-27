@@ -1,0 +1,19 @@
+INSTALLATION COMPLETE
+
+Getting started:
+1. Single prediction: enter the 8 values and click "Predict strength".
+2. Batch prediction: choose an .xlsx or .csv file, then click
+   "Run prediction".
+3. Model evaluation: choose a file with more than 30 measured results
+   and a report folder, then click "Start evaluation".
+4. Mix design: enter the age, desired strength and volume, then click
+   "Find mixes".
+
+Required columns:
+cement, slag, flyash, water, superplasticizer, coarseaggregate,
+fineaggregate, age
+For model evaluation, also add: csMPa
+
+Units: quantities in kg/m3, age in days, strength in MPa.
+
+Before using any result, check the model against your own materials.

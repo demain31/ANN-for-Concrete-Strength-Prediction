@@ -1,0 +1,19 @@
+CONCRETE STRENGTH PREDICTION
+
+This application estimates the compressive strength of concrete (MPa)
+from the mix quantities and the age.
+
+Features:
+- Single prediction
+- Batch prediction from an Excel or CSV file
+- Model evaluation against your measured strengths, with a report
+- Mix design for a desired strength
+
+Requirements:
+- 64-bit Windows
+- Python does not need to be installed
+
+Important:
+This is a decision-support tool. It does not replace laboratory
+testing. Trial batches and crushing tests remain mandatory.
+Predictions for values outside the training range may be unreliable.

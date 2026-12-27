@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Windows installer (published in GitHub Releases)
+flet_app/installers/*.exe
+
+# Code signing keys (never publish)
+*.pfx
+*.p12
