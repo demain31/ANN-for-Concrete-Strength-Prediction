@@ -1,0 +1,12 @@
+[project]
+name = "concrete-strength"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["flet==1.2.1", "scikit-learn==1.6.1", "numpy", "pandas", "joblib",
+                "matplotlib", "openpyxl", "reportlab"]
+
+[tool.flet.app]
+path = "src"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

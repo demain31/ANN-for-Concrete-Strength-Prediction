@@ -1,0 +1,162 @@
+"""Flet interface: single prediction, batch prediction and model evaluation."""
+import asyncio
+import io
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+import flet as ft
+import pandas as pd
+
+from concrete_strength import config, predict_table
+from concrete_strength.data_io import read_bytes, validate
+from concrete_strength.report import generate_report
+
+LABELS = ["Cement (kg/m³)", "Blast furnace slag (kg/m³)", "Fly ash (kg/m³)",
+          "Water (kg/m³)", "Superplasticizer (kg/m³)", "Coarse aggregate (kg/m³)",
+          "Fine aggregate (kg/m³)", "Age (days)"]
+DEFAULTS = [540, 0, 0, 162, 2.5, 1040, 676, 28]
+
+
+async def run(function, *args):
+    """Keep the window responsive (the browser build has no threads)."""
+    if sys.platform == "emscripten":
+        return function(*args)
+    return await asyncio.to_thread(function, *args)
+
+
+def main(page: ft.Page):
+    page.title = "Concrete Strength Prediction"
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE_GREY)
+    picker = ft.FilePicker()
+
+    def file_chooser():
+        """A file field, its Browse button and the chosen file."""
+        chosen = {}
+        field = ft.TextField(label="Data file (.xlsx or .csv)", read_only=True, expand=True)
+
+        async def browse(e):
+            files = await picker.pick_files(
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["xlsx", "xlsm", "csv"], with_data=True)
+            if files:
+                chosen.update(name=files[0].name, data=files[0].bytes)
+                field.value = files[0].name
+                page.update()
+
+        return chosen, ft.Row([field, ft.OutlinedButton("Browse", on_click=browse)])
+
+    def load(chosen):
+        if not chosen:
+            raise ValueError("Choose a data file first.")
+        # The extension tells whether the file is Excel or CSV.
+        return read_bytes(chosen["name"], chosen["data"])
+
+    def action(label, status, work):
+        """A button that runs `work` and shows its message or error."""
+        async def click(e):
+            button.disabled, status.value = True, "Working..."
+            page.update()
+            try:
+                status.value = await work()
+            except Exception as error:
+                status.value = f"Error: {error}"
+            button.disabled = False
+            page.update()
+
+        button = ft.FilledButton(label, on_click=click)
+        return button
+
+    def note(extra):
+        return ft.Text("Note: the file must contain these column names: "
+                       + ", ".join(config.FEATURES + extra) + ".", italic=True)
+
+    # Tab 1: single prediction
+    inputs = [ft.TextField(label=label, value=str(value),
+                           keyboard_type=ft.KeyboardType.NUMBER)
+              for label, value in zip(LABELS, DEFAULTS)]
+    single_status = ft.Text(size=18)
+
+    async def predict_single():
+        values = {n: float(f.value.replace(",", ".")) for n, f in zip(config.FEATURES, inputs)}
+        row = (await run(predict_table, pd.DataFrame([values]))).iloc[0]
+        text = f"Predicted strength: {row[config.PREDICTION]:.2f} MPa"
+        if row["out_of_range"]:
+            text += "\nWarning: a value is outside the training range."
+        return text
+
+    # Tab 2: batch prediction
+    batch_file, batch_row = file_chooser()
+    batch_status = ft.Text()
+
+    async def predict_batch():
+        table = await run(predict_table, load(batch_file))
+        source = Path(batch_file["name"])
+        suffix = ".csv" if source.suffix.lower() == ".csv" else ".xlsx"
+        buffer = io.BytesIO()
+        if suffix == ".csv":
+            table.to_csv(buffer, index=False)
+        else:
+            table.to_excel(buffer, index=False)
+        saved = await picker.save_file(file_name=f"{source.stem}_predictions{suffix}",
+                                       src_bytes=buffer.getvalue())
+        if not page.web and not saved:
+            return "Saving was cancelled."
+        return f"{len(table)} rows predicted and saved."
+
+    # Tab 3: model evaluation
+    test_file, test_row = file_chooser()
+    folder = ft.TextField(label="Report folder", read_only=True, expand=True)
+    eval_status = ft.Text()
+
+    async def choose_folder(e):
+        folder.value = await picker.get_directory_path() or folder.value
+        page.update()
+
+    async def evaluate_model():
+        df = validate(load(test_file), require_target=True)
+        if len(df) <= config.MIN_SAMPLES:
+            raise ValueError(f"The test file needs more than {config.MIN_SAMPLES} rows "
+                             f"(found {len(df)}).")
+        if page.web:  # browsers cannot write to a folder: download a ZIP instead
+            with tempfile.TemporaryDirectory() as temp:
+                result = await run(generate_report, df, test_file["name"], temp)
+                buffer = io.BytesIO()
+                with zipfile.ZipFile(buffer, "w") as archive:
+                    for path in Path(temp).iterdir():
+                        archive.write(path, path.name)
+            await picker.save_file(file_name="evaluation_report.zip",
+                                   src_bytes=buffer.getvalue())
+            where = "Report downloaded as a ZIP file."
+        else:
+            if not folder.value:
+                raise ValueError("Choose the report folder first.")
+            result = await run(generate_report, df, test_file["name"], folder.value)
+            where = f"Report saved in {folder.value}"
+        verdict = result["verdict"]
+        return f"{verdict.title}\n{verdict.detail}\n{where}"
+
+    folder_row = ft.Row([folder, ft.OutlinedButton("Choose folder", on_click=choose_folder)],
+                        visible=not page.web)
+
+    tabs = {
+        "Single prediction": [*inputs, action("Predict strength", single_status, predict_single),
+                              single_status],
+        "Batch prediction": [note([]), batch_row,
+                             action("Run prediction", batch_status, predict_batch), batch_status],
+        "Model evaluation": [
+            ft.Text(f"Check whether the model suits your concrete. Use a test file with "
+                    f"more than {config.MIN_SAMPLES} rows of measured strengths."),
+            note([config.TARGET]), test_row, folder_row,
+            action("Start evaluation", eval_status, evaluate_model), eval_status],
+    }
+    views = [ft.Container(ft.Column(c, scroll=ft.ScrollMode.AUTO, spacing=12), padding=16)
+             for c in tabs.values()]
+    page.add(ft.SafeArea(expand=True, content=ft.Tabs(
+        length=len(tabs), expand=True, content=ft.Column(expand=True, controls=[
+            ft.TabBar(tabs=[ft.Tab(label=name) for name in tabs]),
+            ft.TabBarView(expand=True, controls=views)]))))
+
+
+ft.run(main)

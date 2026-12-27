@@ -11,6 +11,13 @@ Goal: a practical decision-support tool for concrete plants and precast producer
 ## Phase 1: Consolidation
 - [x] Run the tests automatically with GitHub Actions (Windows, Linux, macOS)
 
+## Phase 2: Desktop interface (PySide6)
+- [x] Single prediction tab, with out-of-range warning
+- [x] Batch prediction tab: Excel/CSV input and results export
+- [x] Evaluation tab: verdict, errors by age, PDF report, Excel file and `verdict.json`
+- [ ] Automated interface tests (`pytest-qt`)
+
+
 ## Phase 3: Applications (Flet)
 - [ ] Windows application and `.exe`, tested on a PC without Python
 - [ ] Show the verdict in the interface
