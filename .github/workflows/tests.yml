@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         app: [source_files_app, flet_app]
-        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest, macos-15-intel] # macos-latest  or macos-15-intel
 
     defaults:
       run:
