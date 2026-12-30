@@ -1,0 +1,7 @@
+flet[all]==1.2.1
+numpy
+pandas
+matplotlib
+openpyxl
+reportlab==4.4.10
+pytest

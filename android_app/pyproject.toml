@@ -1,0 +1,21 @@
+[project]
+name = "concrete-strength"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["flet==1.2.1", "numpy", "pandas", "matplotlib", "openpyxl", "reportlab==4.4.10"]
+
+[tool.flet]
+org = "com.demain31"
+product = "Concrete Strength"
+bundle_id = "com.demain31.concretestrength"
+build_number = 1
+
+[tool.flet.app]
+path = "src"
+
+[tool.flet.android]
+target_sdk_version = 36
+extract_packages = ["matplotlib"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
