@@ -19,13 +19,13 @@
 - [ ] Build the Linux and macOS applications
 
 ## Phase 4: ESP32-S3 N16R8 Port
-- [ ] Get and test the board (44 pins, 16 MB Flash, 8 MB PSRAM)
-- [ ] Export the models and scaling parameters
-- [ ] Port single prediction and mix design to C++
-- [ ] Compare the results with Python
+- [x] Get and test the board (44 pins, 16 MB Flash, 8 MB PSRAM)
+- [x] Export the models and scaling parameters
+- [x] Port single prediction and mix design to C++
+- [x] Compare the results with Python
 
 ## Phase 5: Device Interface
-- [ ] Wire the keypad and LCD1602
-- [ ] Build the input and result menus
-- [ ] Display out-of-range warnings
-- [ ] Test the complete device
+- [x] Wire the keypad and LCD1602
+- [x] Build the input and result menus
+- [x] Display out-of-range warnings
+- [x] Test the complete device
