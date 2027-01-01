@@ -1,10 +1,11 @@
 // Keypad and LCD1602 interface. Keys: * decimal point, # OK, C delete, A/B scroll, D menu.
 #include <Arduino.h>
 #include <Keypad.h>
-#include <LiquidCrystal.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 #include "core.h"
 
-LiquidCrystal lcd(8, 9, 10, 11, 12, 13);   // RS, E, D4-D7
+LiquidCrystal_I2C lcd(0x27, 16, 2); 
 char keys[4][4] = {{'1','2','3','A'}, {'4','5','6','B'}, {'7','8','9','C'}, {'*','0','#','D'}};
 byte rows[4] = {4, 5, 6, 7}, cols[4] = {15, 16, 17, 18};
 Keypad keypad(makeKeymap(keys), rows, cols, 4, 4);
@@ -79,7 +80,12 @@ void mixDesign() {
   browse(lines, c);
 }
 
-void setup() { lcd.begin(16, 2); }
+void setup() {
+  Wire.begin(8, 9);  
+  // Wire.setClock(10000);  // Optional: uncomment only if strange characters appear on the LCD
+  lcd.init();
+  lcd.backlight();
+}
 
 void loop() {
   show("1:Predict", "4:Mix design");
